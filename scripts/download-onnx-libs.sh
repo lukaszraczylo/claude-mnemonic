@@ -78,44 +78,49 @@ version_matches() {
     [ "$installed_version" = "$ONNX_VERSION" ]
 }
 
+# Microsoft made github.com/microsoft/onnxruntime private on 17 Nov 2026, so the
+# release downloads return 404. The NuGet package carries the same native
+# libraries for every platform and is unaffected.
+NUGET_URL="https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${ONNX_VERSION}/microsoft.ml.onnxruntime.${ONNX_VERSION}.nupkg"
+
+# fetch_nuget <path inside the package> <destination file>
+fetch_nuget() {
+    local member="$1" dest="$2"
+    if [ ! -s "${TEMP_DIR}/onnxruntime.nupkg" ]; then
+        echo "Downloading ONNX Runtime ${ONNX_VERSION} from NuGet..."
+        curl -fsSL --retry 3 "${NUGET_URL}" -o "${TEMP_DIR}/onnxruntime.nupkg"
+    fi
+    unzip -p "${TEMP_DIR}/onnxruntime.nupkg" "${member}" >"$dest"
+}
+
 download_darwin_arm64() {
     echo "Downloading darwin-arm64..."
     mkdir -p "${ASSETS_DIR}/darwin-arm64"
-    curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v${ONNX_VERSION}/onnxruntime-osx-arm64-${ONNX_VERSION}.tgz" -o "${TEMP_DIR}/darwin-arm64.tgz"
-    tar -xzf "${TEMP_DIR}/darwin-arm64.tgz" -C "${TEMP_DIR}"
-    cp "${TEMP_DIR}/onnxruntime-osx-arm64-${ONNX_VERSION}/lib/libonnxruntime.${ONNX_VERSION}.dylib" "${ASSETS_DIR}/darwin-arm64/libonnxruntime.dylib"
+    fetch_nuget "runtimes/osx-arm64/native/libonnxruntime.dylib" "${ASSETS_DIR}/darwin-arm64/libonnxruntime.dylib"
     write_version_file "darwin-arm64"
 }
 
 download_linux_amd64() {
     echo "Downloading linux-amd64..."
     mkdir -p "${ASSETS_DIR}/linux-amd64"
-    curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v${ONNX_VERSION}/onnxruntime-linux-x64-${ONNX_VERSION}.tgz" -o "${TEMP_DIR}/linux-amd64.tgz"
-    tar -xzf "${TEMP_DIR}/linux-amd64.tgz" -C "${TEMP_DIR}"
-    cp "${TEMP_DIR}/onnxruntime-linux-x64-${ONNX_VERSION}/lib/libonnxruntime.so.${ONNX_VERSION}" "${ASSETS_DIR}/linux-amd64/libonnxruntime.so"
-    cp "${TEMP_DIR}/onnxruntime-linux-x64-${ONNX_VERSION}/lib/libonnxruntime_providers_shared.so" "${ASSETS_DIR}/linux-amd64/libonnxruntime_providers_shared.so" 2>/dev/null || true
+    fetch_nuget "runtimes/linux-x64/native/libonnxruntime.so" "${ASSETS_DIR}/linux-amd64/libonnxruntime.so"
+    fetch_nuget "runtimes/linux-x64/native/libonnxruntime_providers_shared.so" "${ASSETS_DIR}/linux-amd64/libonnxruntime_providers_shared.so" 2>/dev/null || true
     write_version_file "linux-amd64"
 }
 
 download_linux_arm64() {
     echo "Downloading linux-arm64..."
     mkdir -p "${ASSETS_DIR}/linux-arm64"
-    curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v${ONNX_VERSION}/onnxruntime-linux-aarch64-${ONNX_VERSION}.tgz" -o "${TEMP_DIR}/linux-arm64.tgz"
-    tar -xzf "${TEMP_DIR}/linux-arm64.tgz" -C "${TEMP_DIR}"
-    cp "${TEMP_DIR}/onnxruntime-linux-aarch64-${ONNX_VERSION}/lib/libonnxruntime.so.${ONNX_VERSION}" "${ASSETS_DIR}/linux-arm64/libonnxruntime.so"
-    cp "${TEMP_DIR}/onnxruntime-linux-aarch64-${ONNX_VERSION}/lib/libonnxruntime_providers_shared.so" "${ASSETS_DIR}/linux-arm64/libonnxruntime_providers_shared.so" 2>/dev/null || true
+    fetch_nuget "runtimes/linux-arm64/native/libonnxruntime.so" "${ASSETS_DIR}/linux-arm64/libonnxruntime.so"
+    fetch_nuget "runtimes/linux-arm64/native/libonnxruntime_providers_shared.so" "${ASSETS_DIR}/linux-arm64/libonnxruntime_providers_shared.so" 2>/dev/null || true
     write_version_file "linux-arm64"
 }
 
 download_windows_amd64() {
     echo "Downloading windows-amd64..."
     mkdir -p "${ASSETS_DIR}/windows-amd64"
-    local url="https://github.com/microsoft/onnxruntime/releases/download/v${ONNX_VERSION}/onnxruntime-win-x64-${ONNX_VERSION}.zip"
-    echo "URL: $url"
-    curl -fsSL --retry 3 "$url" -o "${TEMP_DIR}/windows-amd64.zip"
-    echo "Downloaded file size: $(wc -c < "${TEMP_DIR}/windows-amd64.zip") bytes"
-    unzip -q "${TEMP_DIR}/windows-amd64.zip" -d "${TEMP_DIR}"
-    cp "${TEMP_DIR}/onnxruntime-win-x64-${ONNX_VERSION}/lib/onnxruntime.dll" "${ASSETS_DIR}/windows-amd64/onnxruntime.dll"
+    fetch_nuget "runtimes/win-x64/native/onnxruntime.dll" "${ASSETS_DIR}/windows-amd64/onnxruntime.dll"
+    fetch_nuget "runtimes/win-x64/native/onnxruntime_providers_shared.dll" "${ASSETS_DIR}/windows-amd64/onnxruntime_providers_shared.dll" 2>/dev/null || true
     write_version_file "windows-amd64"
 }
 
