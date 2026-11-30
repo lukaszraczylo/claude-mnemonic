@@ -6,7 +6,10 @@
 
 set -e
 
-ONNX_VERSION="1.30.0"
+# Keep this at the ONNX Runtime minor that the onnxruntime_go binding in go.mod
+# requires: v1.38 asks for ORT API 31 (ORT 1.31.x), and an older library fails
+# with "The requested API version [31] is not available".
+ONNX_VERSION="1.31.1"
 ASSETS_DIR="internal/embedding/assets/lib"
 PLATFORM="${1:-all}"
 FORCE_DOWNLOAD=false
