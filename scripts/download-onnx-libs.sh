@@ -86,6 +86,32 @@ version_matches() {
 # libraries for every platform and is unaffected.
 NUGET_URL="https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${ONNX_VERSION}/microsoft.ml.onnxruntime.${ONNX_VERSION}.nupkg"
 
+# extract_member <zip> <member> <destination file>
+# The windows-2025 runner image no longer ships unzip (image 20261207.335), so
+# fall back to PowerShell on Windows. Runners with unzip keep using it.
+extract_member() {
+    local pkg="$1" member="$2" dest="$3" ps1
+    if command -v unzip >/dev/null 2>&1; then
+        unzip -p "$pkg" "$member" >"$dest"
+        return
+    fi
+    ps1="${TEMP_DIR}/extract-member.ps1"
+    cat >"$ps1" <<'PS1'
+param([string]$Pkg, [string]$Member, [string]$Dest)
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [System.IO.Compression.ZipFile]::OpenRead($Pkg)
+try {
+    $entry = $zip.GetEntry($Member)
+    if (-not $entry) { Write-Error "no entry $Member in $Pkg"; exit 1 }
+    $out = [System.IO.File]::Create($Dest)
+    try { $entry.Open().CopyTo($out) } finally { $out.Dispose() }
+} finally { $zip.Dispose() }
+PS1
+    powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+        -File "$(cygpath -w -a "$ps1")" \
+        -Pkg "$(cygpath -w -a "$pkg")" -Member "$member" -Dest "$(cygpath -w -a "$dest")"
+}
+
 # fetch_nuget <path inside the package> <destination file>
 fetch_nuget() {
     local member="$1" dest="$2"
@@ -93,7 +119,7 @@ fetch_nuget() {
         echo "Downloading ONNX Runtime ${ONNX_VERSION} from NuGet..."
         curl -fsSL --retry 3 "${NUGET_URL}" -o "${TEMP_DIR}/onnxruntime.nupkg"
     fi
-    unzip -p "${TEMP_DIR}/onnxruntime.nupkg" "${member}" >"$dest"
+    extract_member "${TEMP_DIR}/onnxruntime.nupkg" "$member" "$dest"
 }
 
 download_darwin_arm64() {
