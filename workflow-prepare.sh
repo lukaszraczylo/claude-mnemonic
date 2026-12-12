@@ -28,7 +28,10 @@ if [[ "$HOST_OS" == mingw* ]] || [[ "$HOST_OS" == msys* ]] || [[ "$HOST_OS" == c
 
 	mkdir -p "$SQLITE_DIR"
 	curl -sSL "$SQLITE_URL" -o /tmp/sqlite.zip
-	unzip -q /tmp/sqlite.zip -d /tmp/
+	# The windows-2025 runner image no longer ships unzip (image 20261207.335),
+	# so expand with Windows PowerShell, which every Windows runner has.
+	powershell.exe -NoProfile -NonInteractive -Command \
+		"Expand-Archive -Force -Path '$(cygpath -w /tmp/sqlite.zip)' -DestinationPath '$(cygpath -w /tmp)'"
 	cp /tmp/sqlite-amalgamation-${SQLITE_VERSION}/* "$SQLITE_DIR/"
 	rm -rf /tmp/sqlite.zip /tmp/sqlite-amalgamation-${SQLITE_VERSION}
 
