@@ -287,10 +287,9 @@ func TestRunNow_UpdatesLastRunTime(t *testing.T) {
 	defer cleanup()
 
 	before := time.Now()
-	svc.RunNow(context.Background())
-
-	// Allow async goroutine to finish.
-	time.Sleep(200 * time.Millisecond)
+	// RunNowSync, not RunNow: the run takes 200ms or more on a CI runner, so a
+	// fixed sleep raced it and the assertion read a zero lastRunTime.
+	svc.RunNowSync(context.Background())
 
 	svc.mu.Lock()
 	lastRun := svc.lastRunTime
