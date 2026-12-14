@@ -13,7 +13,7 @@
     {
       "name": "claude-mnemonic",
       "description": "Persistent memory system for Claude Code - Go implementation with SQLite and ChromaDB vector search",
-      "version": "0.24.1",
+      "version": "0.25.1",
       "author": {
         "name": "lukaszraczylo",
         "url": "https://github.com/lukaszraczylo"
@@ -23,25 +23,25 @@
       "license": "MIT",
       "homepage": "https://github.com/lukaszraczylo/claude-mnemonic",
       "releases": {
-        "latest": "0.24.1",
+        "latest": "0.25.1",
         "versions": {
-          "0.24.1": {
-            "releaseDate": "2026-12-12",
+          "0.25.1": {
+            "releaseDate": "2026-12-14",
             "downloads": {
               "darwin-arm64": {
-                "url": "https://github.com/lukaszraczylo/claude-mnemonic/releases/download/v0.24.1/claude-mnemonic_0.24.1_darwin_arm64.tar.gz",
+                "url": "https://github.com/lukaszraczylo/claude-mnemonic/releases/download/v0.25.1/claude-mnemonic_0.25.1_darwin_arm64.tar.gz",
                 "format": "tar.gz",
-                "sha256": "2e77eb077c02c2bab589b73209d7c6eeb868ec14494768c1fc6fbd46bfc62ff5"
+                "sha256": "22d6c898b71973de20ed6f8ec7936447a91e7704df02681b4e66a1839df8c36c"
               },
               "linux-amd64": {
-                "url": "https://github.com/lukaszraczylo/claude-mnemonic/releases/download/v0.24.1/claude-mnemonic_0.24.1_linux_amd64.tar.gz",
+                "url": "https://github.com/lukaszraczylo/claude-mnemonic/releases/download/v0.25.1/claude-mnemonic_0.25.1_linux_amd64.tar.gz",
                 "format": "tar.gz",
-                "sha256": "49bf269d36e15757db3ace3f593fabee177dbd76f69a92a603598cd6ecc084e1"
+                "sha256": "c3fae44d7fc754bb43a5e2a953a855ae7741916544d225f9b27643166048ff11"
               },
               "windows-amd64": {
-                "url": "https://github.com/lukaszraczylo/claude-mnemonic/releases/download/v0.24.1/claude-mnemonic_0.24.1_windows_amd64.zip",
+                "url": "https://github.com/lukaszraczylo/claude-mnemonic/releases/download/v0.25.1/claude-mnemonic_0.25.1_windows_amd64.zip",
                 "format": "zip",
-                "sha256": "1a8d7fcc7e70340b2291ce3d22667c6c3b9607d6b0b6b03d58213a233ae90e86"
+                "sha256": "f006dc6ae6ccddcb0df63208259f319e8d2ead49d2e04e0a7d0c6661a8d4d405"
               }
             }
           }
